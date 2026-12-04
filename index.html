@@ -1198,11 +1198,16 @@ function closeWithdrawModal(){document.getElementById('wdModal').classList.remov
 let wdToastTimer;
 function previewWithdrawal() {
 
+    // Close withdrawal popup first
+    closeWithdrawModal();
+
+    // Check account activation
     if (!activated) {
         openActModal();
         return;
     }
 
+    // Check Premium upgrade
     const premiumKey =
         'pais_premium_' + normalizeTestPhone(user.phone);
 
@@ -1211,6 +1216,7 @@ function previewWithdrawal() {
         return;
     }
 
+    // Existing withdrawal condition
     const t = document.getElementById('wdToast');
     t.textContent = 'Withdrawal feature is coming soon';
     t.style.display = 'block';
