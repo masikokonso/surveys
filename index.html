@@ -408,7 +408,7 @@
 
 <div class="modal-backdrop" id="wdModal"><div class="act-modal"><div class="act-modal-handle"></div><div class="act-modal-header"><h2>Withdraw to M-Pesa</h2><button class="act-close" onclick="closeWithdrawModal()">✕</button></div><div class="act-amount-badge"><div class="amt-big" id="wdBalance">0 KSh</div><div class="amt-label">Available balance</div></div><div class="act-phone-group"><label>M-Pesa phone number</label><input class="act-phone-input" id="wdPhone" type="tel" style="width:100%"></div><div class="act-phone-group"><label>Withdrawal amount (KES)</label><input class="act-phone-input" id="wdAmount" type="number" min="50" step="1" placeholder="Minimum KES 50" style="width:100%"></div><p style="font-size:12px;color:#64748b;margin:12px 0">Minimum withdrawal: KES 50. Preview only — no funds will be sent or deducted.</p><button class="pay-btn" onclick="previewWithdrawal()">Withdraw Now <span class="mpesa-badge">M-Pesa</span></button></div></div><div id="wdToast" role="status" style="display:none;position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#17233b;color:white;padding:13px 18px;border-radius:12px;z-index:99999;text-align:center;width:max-content;max-width:90%;font-size:14px"></div>
   <!-- ===== LANDING ===== -->
-  <div class="page active" id="page-landing">
+  <!--div class="page active" id="page-landing">
     <div class="green-header"><span>Paid AI Survey</span></div>
     <div class="landing-body">
       <div class="big-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
@@ -424,8 +424,26 @@
       </div>
     </div>
     <div class="land-footer">© 2026 Paid AI Survey Kenya • All rights reserved</div>
-  </div>
+</div-->
 
+    <div class="page active" id="page-landing">
+    <div class="green-header"><span>Paid AI Survey</span></div>
+    <div class="landing-body">
+      <div class="big-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <h1>Earn Real Money<br>with Surveys</h1>
+      <p class="hero-sub">Complete short surveys and get paid instantly via M-Pesa. Join thousands already earning in Kenya!</p>
+      <button class="btn-green" onclick="go('register')">Get Started – It's Free &nbsp;→</button>
+      <button class="btn-outline" onclick="go('login')">Already have an account? Sign In</button>
+      <p class="bonus-txt">Get up to <strong>1,000 KSh</strong> welcome bonus after your first survey</p>
+      <div class="features">
+        <div class="feature"><div class="feat-icon">💰</div><h3>Instant Payments</h3><p>Withdraw earnings directly to M-Pesa</p></div>
+        <div class="feature"><div class="feat-icon">📱</div><h3>Short Surveys</h3><p>5–15 minutes each, available daily</p></div>
+        <div class="feature"><div class="feat-icon">🔒</div><h3>Secure &amp; Private</h3><p>Your data is protected</p></div>
+      </div>
+    </div>
+    <div class="land-footer">© 2026 Paid AI Survey Kenya • All rights reserved</div>
+  </div>
+  
   <!-- ===== REGISTER ===== -->
   <div class="page" id="page-register">
     <div class="green-header"><span>Paid AI Survey</span></div>
