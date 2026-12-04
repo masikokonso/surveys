@@ -1,0 +1,118 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Personal Finance Survey</title><link rel="stylesheet" href="survey.css"></head><body><main><header><a href="index.html">← Dashboard</a><span class="tag">Survey</span></header><h1>Personal Finance Survey</h1><section class="summary"><div><div class="muted">Question timer</div><div class="amount" id="timer" aria-live="polite">4s</div></div></section><section class="panel"><div class="meta"><span id="count"></span><span>Survey progress</span></div><div class="progress"><div id="bar"></div></div><h2 id="question"></h2><div id="options"></div><button id="next" disabled>Next question</button></section><p class="notice">Answers stay on this device.</p></main><script>const surveyId='personalfinance.html';const reward=70;const questions=[
+            {
+                type: 'radio',
+                text: 'How comfortable are you with your current financial situation?',
+                options: [
+                    'Very Comfortable',
+                    'Comfortable',
+                    'Neutral',
+                    'Uncomfortable',
+                    'Very Uncomfortable'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'What are your main financial goals for the next 5 years?'
+            },
+            {
+                type: 'radio',
+                text: 'How would you rate your current savings habits?',
+                options: [
+                    'Excellent',
+                    'Good',
+                    'Average',
+                    'Poor',
+                    'Very Poor'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'What is your biggest financial challenge right now?'
+            },
+            {
+                type: 'radio',
+                text: 'How knowledgeable do you feel about investing?',
+                options: [
+                    'Very Knowledgeable',
+                    'Knowledgeable',
+                    'Somewhat Knowledgeable',
+                    'Little Knowledge',
+                    'No Knowledge'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'What financial topics would you like to learn more about?'
+            },
+            {
+                type: 'radio',
+                text: 'How would you rate your current budgeting skills?',
+                options: [
+                    'Excellent',
+                    'Good',
+                    'Average',
+                    'Poor',
+                    'Very Poor'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'What strategies do you use to manage your monthly expenses?'
+            },
+            {
+                type: 'radio',
+                text: 'How prepared do you feel for financial emergencies?',
+                options: [
+                    'Very Prepared',
+                    'Prepared',
+                    'Somewhat Prepared',
+                    'Unprepared',
+                    'Very Unprepared'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'What steps would help you feel more financially secure?'
+            },
+            {
+                type: 'radio',
+                text: 'How satisfied are you with your current debt management?',
+                options: [
+                    'Very Satisfied',
+                    'Satisfied',
+                    'Neutral',
+                    'Dissatisfied',
+                    'Very Dissatisfied'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'What are your strategies for reducing or managing debt?'
+            },
+            {
+                type: 'radio',
+                text: 'How confident are you in your retirement planning?',
+                options: [
+                    'Very Confident',
+                    'Confident',
+                    'Neutral',
+                    'Unconfident',
+                    'Very Unconfident'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'What would help you improve your long-term financial planning?'
+            },
+            {
+                type: 'radio',
+                text: 'How would you rate your understanding of tax planning?',
+                options: [
+                    'Excellent',
+                    'Good',
+                    'Average',
+                    'Poor',
+                    'Very Poor'
+                ]
+            }
+        ];</script><script src="survey-completion.js"></script><script src="survey.js"></script></body></html>

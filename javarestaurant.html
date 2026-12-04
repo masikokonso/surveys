@@ -1,0 +1,118 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Restaurant Services Survey</title><link rel="stylesheet" href="survey.css"></head><body><main><header><a href="index.html">← Dashboard</a><span class="tag">Survey</span></header><h1>Restaurant Services Survey</h1><section class="summary"><div><div class="muted">Question timer</div><div class="amount" id="timer" aria-live="polite">4s</div></div></section><section class="panel"><div class="meta"><span id="count"></span><span>Survey progress</span></div><div class="progress"><div id="bar"></div></div><h2 id="question"></h2><div id="options"></div><button id="next" disabled>Next question</button></section><p class="notice">Answers stay on this device.</p></main><script>const surveyId='javarestaurant.html';const reward=63;const questions=[
+            {
+                type: 'radio',
+                text: 'How satisfied were you with the overall dining experience?',
+                options: [
+                    'Very Satisfied',
+                    'Satisfied',
+                    'Neutral',
+                    'Dissatisfied',
+                    'Very Dissatisfied'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'What specific aspects of the restaurant did you enjoy the most?'
+            },
+            {
+                type: 'radio',
+                text: 'How would you rate the cleanliness of the restaurant?',
+                options: [
+                    'Excellent',
+                    'Good',
+                    'Average',
+                    'Poor',
+                    'Very Poor'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'Please describe the friendliness and professionalism of the staff.'
+            },
+            {
+                type: 'radio',
+                text: 'How quickly was your food served after ordering?',
+                options: [
+                    'Very Fast',
+                    'Fast',
+                    'Average',
+                    'Slow',
+                    'Very Slow'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'What suggestions would you give to improve the restaurant\'s service?'
+            },
+            {
+                type: 'radio',
+                text: 'How would you rate the quality of the food?',
+                options: [
+                    'Excellent',
+                    'Good',
+                    'Average',
+                    'Poor',
+                    'Very Poor'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'Tell us about your favorite dish and why you liked it.'
+            },
+            {
+                type: 'radio',
+                text: 'Was the restaurant environment comfortable?',
+                options: [
+                    'Very Comfortable',
+                    'Comfortable',
+                    'Neutral',
+                    'Uncomfortable',
+                    'Very Uncomfortable'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'What music or ambiance would you recommend for the restaurant?'
+            },
+            {
+                type: 'radio',
+                text: 'How likely are you to recommend this restaurant to friends?',
+                options: [
+                    'Very Likely',
+                    'Likely',
+                    'Neutral',
+                    'Unlikely',
+                    'Very Unlikely'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'Share any unique experience you had during your visit.'
+            },
+            {
+                type: 'radio',
+                text: 'How fair were the restaurant prices?',
+                options: [
+                    'Very Fair',
+                    'Fair',
+                    'Neutral',
+                    'Expensive',
+                    'Very Expensive'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'Would you like to see any new items added to the menu?'
+            },
+            {
+                type: 'radio',
+                text: 'How was the restaurant\'s parking and accessibility?',
+                options: [
+                    'Excellent',
+                    'Good',
+                    'Average',
+                    'Poor',
+                    'Very Poor'
+                ]
+            }
+        ];</script><script src="survey-completion.js"></script><script src="survey.js"></script></body></html>

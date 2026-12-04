@@ -1,0 +1,118 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KFC Customer Experience Survey</title><link rel="stylesheet" href="survey.css"></head><body><main><header><a href="index.html">← Dashboard</a><span class="tag">Survey</span></header><h1>KFC Customer Experience Survey</h1><section class="summary"><div><div class="muted">Question timer</div><div class="amount" id="timer" aria-live="polite">4s</div></div></section><section class="panel"><div class="meta"><span id="count"></span><span>Survey progress</span></div><div class="progress"><div id="bar"></div></div><h2 id="question"></h2><div id="options"></div><button id="next" disabled>Next question</button></section><p class="notice">Answers stay on this device.</p></main><script>const surveyId='KFC.html';const reward=74;const questions=[
+            {
+                type: 'radio',
+                text: 'How satisfied were you with your overall KFC dining experience?',
+                options: [
+                    'Very Satisfied',
+                    'Satisfied',
+                    'Neutral',
+                    'Dissatisfied',
+                    'Very Dissatisfied'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'What specific menu items or aspects of KFC did you enjoy the most?'
+            },
+            {
+                type: 'radio',
+                text: 'How would you rate the cleanliness of the KFC restaurant?',
+                options: [
+                    'Excellent',
+                    'Good',
+                    'Average',
+                    'Poor',
+                    'Very Poor'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'Describe the friendliness and service of the KFC staff.'
+            },
+            {
+                type: 'radio',
+                text: 'How quickly was your food served after ordering?',
+                options: [
+                    'Very Fast',
+                    'Fast',
+                    'Average',
+                    'Slow',
+                    'Very Slow'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'What suggestions would you give to improve KFC\'s service?'
+            },
+            {
+                type: 'radio',
+                text: 'How would you rate the taste and quality of the food?',
+                options: [
+                    'Excellent',
+                    'Good',
+                    'Average',
+                    'Poor',
+                    'Very Poor'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'Tell us about your favorite KFC dish and why you liked it.'
+            },
+            {
+                type: 'radio',
+                text: 'How comfortable was the restaurant environment?',
+                options: [
+                    'Very Comfortable',
+                    'Comfortable',
+                    'Neutral',
+                    'Uncomfortable',
+                    'Very Uncomfortable'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'What new menu items would you like to see at KFC?'
+            },
+            {
+                type: 'radio',
+                text: 'How likely are you to recommend KFC to friends or family?',
+                options: [
+                    'Very Likely',
+                    'Likely',
+                    'Neutral',
+                    'Unlikely',
+                    'Very Unlikely'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'Share any unique experience you had during your KFC visit.'
+            },
+            {
+                type: 'radio',
+                text: 'How fair were the prices of KFC meals?',
+                options: [
+                    'Very Fair',
+                    'Fair',
+                    'Neutral',
+                    'Expensive',
+                    'Very Expensive'
+                ]
+            },
+            {
+                type: 'text',
+                text: 'Would you like to see any special deals or promotions?'
+            },
+            {
+                type: 'radio',
+                text: 'How convenient was the restaurant\'s location and parking?',
+                options: [
+                    'Excellent',
+                    'Good',
+                    'Average',
+                    'Poor',
+                    'Very Poor'
+                ]
+            }
+        ];</script><script src="survey-completion.js"></script><script src="survey.js"></script></body></html>
