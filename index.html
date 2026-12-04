@@ -350,7 +350,11 @@
     </div>
     <p style="font-size:13px;margin:12px 0;color:#475569">Rewards are simulated and withdrawals are unavailable. No paid tasks, future releases or earnings are guaranteed. Ordinary surveys remain accessible without upgrading.</p>
     <div class="act-phone-group"><label>M-Pesa Phone Number</label><div class="act-phone-row"><div class="phone-prefix">🇰🇪 +254</div><input class="act-phone-input" id="premiumPhone" type="tel" maxlength="9"></div></div>
-    <button class="pay-btn" id="premiumPayBtn" onclick="initiatePayment()">Upgrade Now</button>
+    <button class="pay-btn" id="premiumPayBtn"
+        onclick="initiateUpgradePayment()">
+    Upgrade Now
+</button>
+<div class="pay-status" id="premiumPayStatus"></div>
     <p style="font-size:12px;margin-top:10px;color:#64748b">Premium payments are not enabled until membership benefits and separate server-side payment verification are available.</p>
   </div></div>
 
@@ -1065,6 +1069,47 @@ async function initiatePayment(){
   }catch(e){status('failed',e.message);}
   finally{paymentBusy=false;btn.disabled=activated;btn.textContent=activated?'Activated':(user&&localStorage.getItem('pais_pending_activation_'+String(user.phone||'').replace(/\D/g,'').replace(/^254/,'0'))?'Check Payment':'Activate Now');}
 }
+
+  async function initiateUpgradePayment() {
+    if (paymentBusy || !activated || !user) return;
+
+    const btn = document.getElementById('premiumPayBtn');
+
+    const status = (type, msg) => {
+        const e = document.getElementById('premiumPayStatus');
+        e.className = 'pay-status ' + type;
+        e.textContent = msg;
+    };
+
+    try {
+        const phone = normalizeTestPhone(
+            document.getElementById('premiumPhone').value
+        );
+
+        const uid = normalizeTestPhone(user.phone);
+
+        const membership = await paymentRequest(
+            '/premium/eligibility/' + encodeURIComponent(uid)
+        );
+
+        if (membership.premium === true) {
+            status('success', 'You are already a Premium member.');
+            btn.disabled = true;
+            return;
+        }
+
+        if (membership.available !== true) {
+            status('failed', 'Premium membership is not yet available.');
+            return;
+        }
+
+        status('waiting', 'Premium membership is available.');
+
+    } catch (e) {
+        status('failed', e.message);
+    }
+}
+  
 function openWithdrawModal(){
   document.getElementById('wdBalance').textContent=document.getElementById('dBal').textContent;
   document.getElementById('wdPhone').value=String(user?.phone||'').replace(/\D/g,'').replace(/^254/,'0');
