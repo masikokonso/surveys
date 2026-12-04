@@ -1070,7 +1070,8 @@ async function initiatePayment(){
   finally{paymentBusy=false;btn.disabled=activated;btn.textContent=activated?'Activated':(user&&localStorage.getItem('pais_pending_activation_'+String(user.phone||'').replace(/\D/g,'').replace(/^254/,'0'))?'Check Payment':'Activate Now');}
 }
 
-  async function initiateUpgradePayment() {
+
+async function initiateUpgradePayment() {
     if (paymentBusy || !activated || !user) return;
 
     const btn = document.getElementById('premiumPayBtn');
@@ -1081,32 +1082,108 @@ async function initiatePayment(){
         e.textContent = msg;
     };
 
+    const uid = normalizeTestPhone(user.phone);
+    const key = 'pais_pending_premium_' + uid;
+
     try {
         const phone = normalizeTestPhone(
             document.getElementById('premiumPhone').value
         );
 
-        const uid = normalizeTestPhone(user.phone);
+        paymentBusy = true;
+        btn.disabled = true;
 
-        const membership = await paymentRequest(
-            '/premium/eligibility/' + encodeURIComponent(uid)
+        let ref = localStorage.getItem(key);
+
+        if (!ref) {
+            if (!confirm(
+                'Send an M-Pesa Premium payment prompt to ' + phone + '?'
+            )) return;
+
+            status('waiting', 'Sending Premium M-Pesa prompt...');
+
+            const d = await paymentRequest('/premium/pay', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    uid,
+                    phone,
+                    amount: 200
+                })
+            });
+
+            if (!d.success || !d.reference) {
+                throw Error(
+                    d.message || 'Payment request not accepted.'
+                );
+            }
+
+            ref = d.reference;
+            localStorage.setItem(key, ref);
+        }
+
+        for (let n = 1; n <= 40; n++) {
+            status(
+                'waiting',
+                'Check your M-Pesa prompt. Confirming Premium payment (' +
+                n + '/40)...'
+            );
+
+            await new Promise(resolve => setTimeout(resolve, 3000));
+
+            let d;
+
+            try {
+                d = await paymentRequest(
+                    '/status/' + encodeURIComponent(ref)
+                );
+            } catch (e) {
+                continue;
+            }
+
+            const state = String(
+                d.state || 'PENDING'
+            ).toUpperCase();
+
+            if (state === 'COMPLETED') {
+                if (d.amount != null && Number(d.amount) !== 200) {
+                    throw Error('Payment amount mismatch.');
+                }
+
+                localStorage.removeItem(key);
+
+                status('success', 'Premium payment successful!');
+
+                if (typeof onPremiumPaymentSuccess === 'function') {
+                    onPremiumPaymentSuccess();
+                }
+
+                return;
+            }
+
+            if (state === 'FAILED') {
+                localStorage.removeItem(key);
+                throw Error('Payment failed or was cancelled.');
+            }
+        }
+
+        status(
+            'waiting',
+            'Confirmation pending. Click Check Payment to resume; do not pay again.'
         );
-
-        if (membership.premium === true) {
-            status('success', 'You are already a Premium member.');
-            btn.disabled = true;
-            return;
-        }
-
-        if (membership.available !== true) {
-            status('failed', 'Premium membership is not yet available.');
-            return;
-        }
-
-        status('waiting', 'Premium membership is available.');
 
     } catch (e) {
         status('failed', e.message);
+    } finally {
+        paymentBusy = false;
+
+        btn.disabled = !activated;
+
+        btn.textContent = localStorage.getItem(key)
+            ? 'Check Payment'
+            : 'Upgrade to Premium';
     }
 }
   
