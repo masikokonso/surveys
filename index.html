@@ -337,7 +337,7 @@
     <div class="act-modal-handle"></div><div class="act-modal-header"><h2>👑 Upgrade to Premium</h2><button class="act-close" onclick="closePremium('premiumInvite')">✕</button></div>
     <p style="margin:12px 0">You have completed at least 3 surveys. Would you like to upgrade your membership?</p>
     <button class="pay-btn" onclick="openPremiumPayment()">Proceed to Upgrade</button>
-    <button class="btn-green" style="margin-top:10px;background:#64748b;width:100%" onclick="declinePremium()">No</button>
+    <!--button class="btn-green" style="margin-top:10px;background:#64748b;width:100%" onclick="declinePremium()">No</button-->
   </div></div>
   <div class="modal-backdrop" id="premiumPayment"><div class="act-modal">
     <div class="act-modal-handle"></div><div class="act-modal-header"><h2>👑 Premium Membership</h2><button class="act-close" onclick="closePremium('premiumPayment')">✕</button></div>
@@ -1215,6 +1215,18 @@ function onPaymentSuccess(){
     buildSurveys(); // rebuild cards as unlocked
     showLoader(800,'Unlocking surveys...',()=>{});
   }, 1800);
+}
+
+  function onPremiumPaymentSuccess(){
+    if(user?.email)
+        localStorage.setItem(premiumPreferenceKey(),'true');
+
+    closePremium('premiumInvite');
+
+    const url = pendingPremiumSurvey;
+    pendingPremiumSurvey = null;
+
+    if(url) navigateSurvey(url);
 }
 
 function setPayStatus(cls, html){
