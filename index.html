@@ -1197,32 +1197,33 @@ function openWithdrawModal(){
 function closeWithdrawModal(){document.getElementById('wdModal').classList.remove('show');}
 let wdToastTimer;
 function previewWithdrawal() {
+    const email = user?.email;
 
-    // Close withdrawal popup first
-    closeWithdrawModal();
+    if (!email) return;
 
-    // Check account activation
-    if (!activated) {
+    const isActivated =
+        localStorage.getItem(activationPreferenceKey()) === 'true';
+
+    const isPremium =
+        localStorage.getItem(premiumPreferenceKey()) === 'true';
+
+    if (!isActivated) {
+        closeWithdrawModal();
         openActModal();
         return;
     }
 
-    // Check Premium upgrade
-    const premiumKey =
-        'pais_premium_' + normalizeTestPhone(user.phone);
-
-    if (localStorage.getItem(premiumKey) !== 'true') {
+    if (!isPremium) {
+        closeWithdrawModal();
         openPremiumPayment();
         return;
     }
 
-    // Existing withdrawal condition
     const t = document.getElementById('wdToast');
     t.textContent = 'Withdrawal feature is coming soon';
     t.style.display = 'block';
 
     clearTimeout(wdToastTimer);
-
     wdToastTimer = setTimeout(() => {
         t.style.display = 'none';
     }, 3500);
