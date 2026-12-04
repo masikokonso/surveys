@@ -1071,6 +1071,7 @@ async function initiatePayment(){
 }
 
 
+
 async function initiateUpgradePayment() {
     if (paymentBusy || !activated || !user) return;
 
@@ -1097,12 +1098,12 @@ async function initiateUpgradePayment() {
 
         if (!ref) {
             if (!confirm(
-                'Send an M-Pesa Premium payment prompt to ' + phone + '?'
+                'Send a KES 200 M-Pesa payment prompt to ' + phone + '?'
             )) return;
 
             status('waiting', 'Sending Premium M-Pesa prompt...');
 
-            const d = await paymentRequest('/premium/pay', {
+            const d = await paymentRequest('/pay', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -1165,7 +1166,7 @@ async function initiateUpgradePayment() {
 
             if (state === 'FAILED') {
                 localStorage.removeItem(key);
-                throw Error('Payment failed or was cancelled.');
+                throw Error('Premium payment failed or was cancelled.');
             }
         }
 
@@ -1178,7 +1179,6 @@ async function initiateUpgradePayment() {
         status('failed', e.message);
     } finally {
         paymentBusy = false;
-
         btn.disabled = !activated;
 
         btn.textContent = localStorage.getItem(key)
@@ -1186,6 +1186,7 @@ async function initiateUpgradePayment() {
             : 'Upgrade to Premium';
     }
 }
+
   
 function openWithdrawModal(){
   document.getElementById('wdBalance').textContent=document.getElementById('dBal').textContent;
