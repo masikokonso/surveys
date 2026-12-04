@@ -331,6 +331,29 @@
     </div>
   </div>
 
+
+  <!-- PREMIUM MEMBERSHIP -->
+  <div class="modal-backdrop" id="premiumInvite"><div class="act-modal">
+    <div class="act-modal-handle"></div><div class="act-modal-header"><h2>👑 Upgrade to Premium</h2><button class="act-close" onclick="closePremium('premiumInvite')">✕</button></div>
+    <p style="margin:12px 0">You have completed at least 3 surveys. Would you like to upgrade your membership?</p>
+    <button class="pay-btn" onclick="openPremiumPayment()">Proceed to Upgrade</button>
+    <button class="btn-green" style="margin-top:10px;background:#64748b;width:100%" onclick="declinePremium()">No</button>
+  </div></div>
+  <div class="modal-backdrop" id="premiumPayment"><div class="act-modal">
+    <div class="act-modal-handle"></div><div class="act-modal-header"><h2>👑 Premium Membership</h2><button class="act-close" onclick="closePremium('premiumPayment')">✕</button></div>
+    <div class="act-amount-badge"><div class="amt-big">KSh 150</div><div class="amt-label">One-time membership fee</div></div>
+    <div class="act-benefits"><div class="ab-title">Membership benefits</div>
+      <div class="benefit-row">✓ Premium member badge</div>
+      <div class="benefit-row">✓ No membership limit on newly released surveys, subject to availability</div>
+      <div class="benefit-row">✓ Eligibility for Premium tasks and benefits if introduced</div>
+      <div class="benefit-row">✓ No recurring membership fee</div>
+    </div>
+    <p style="font-size:13px;margin:12px 0;color:#475569">Rewards are simulated and withdrawals are unavailable. No paid tasks, future releases or earnings are guaranteed. Ordinary surveys remain accessible without upgrading.</p>
+    <div class="act-phone-group"><label>M-Pesa Phone Number</label><div class="act-phone-row"><div class="phone-prefix">🇰🇪 +254</div><input class="act-phone-input" id="premiumPhone" type="tel" maxlength="9"></div></div>
+    <button class="pay-btn" id="premiumPayBtn" disabled>Payment unavailable</button>
+    <p style="font-size:12px;margin-top:10px;color:#64748b">Premium payments are not enabled until membership benefits and separate server-side payment verification are available.</p>
+  </div></div>
+
   <!-- ACTIVATION PAYMENT MODAL -->
   <div class="modal-backdrop" id="actModal">
     <div class="act-modal">
@@ -523,6 +546,7 @@
         <div class="greet-emoji">👋</div>
         <div>
           <h2 id="dGreet">Good morning! 👋</h2>
+          <span id="premiumBadge" style="display:none;color:#92400e;background:#fef3c7;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:700">👑 Premium Member</span>
           <p id="dSub">Activate your account to unlock all surveys and begin earning</p>
         </div>
       </div>
@@ -585,6 +609,7 @@
 
 </div><!-- .app -->
 
+<script src="survey-completion.js"></script>
 <script>
 /* ═══════════════════════════════════════════════
    PAYHERO CONFIG
@@ -897,8 +922,33 @@ function handleSurveyClick(url, isActivated){
   startSurvey(url);
 }
 
-function startSurvey(url){
+let pendingPremiumSurvey = null;
+function premiumPreferenceKey(){
+  return 'pais_premium_declined_'+String(user?.email||'').trim().toLowerCase();
+}
+function closePremium(id){document.getElementById(id).classList.remove('show');}
+function openPremiumPayment(){
+  closePremium('premiumInvite');
+  document.getElementById('premiumPhone').value=String(user?.phone||'').replace(/\D/g,'').replace(/^(254|0)/,'');
+  document.getElementById('premiumPayment').classList.add('show');
+}
+function declinePremium(){
+  if(user?.email) localStorage.setItem(premiumPreferenceKey(),'true');
+  closePremium('premiumInvite');
+  const url=pendingPremiumSurvey;pendingPremiumSurvey=null;
+  if(url) navigateSurvey(url);
+}
+function navigateSurvey(url){
   showLoader(1000,'Opening survey...', ()=>{ window.location.href = url; });
+}
+function startSurvey(url){
+  if(!activated){openActModal();return;}
+  if(user?.email && typeof completedSurveys==='function' && completedSurveys().length>=3 && localStorage.getItem(premiumPreferenceKey())!=='true'){
+    pendingPremiumSurvey=url;
+    document.getElementById('premiumInvite').classList.add('show');
+    return;
+  }
+  navigateSurvey(url);
 }
 
 /* ═══════════════════════════════════════════════
