@@ -855,8 +855,17 @@ function loadDash(){
   const first = user.name.split(' ')[0];
   document.getElementById('dGreet').textContent =
     `${getGreet()}, ${first}! 👋`;
-  document.getElementById('dBal').textContent =
-    bonusEarned ? '1,000 KSh' : '0 KSh';
+const completed = new Set(completedSurveys());
+
+const surveyEarnings = SV.reduce((total, s) => {
+    if (!completed.has(s.url)) return total;
+    return total + Number(s.r.replace(/[^\d]/g, ''));
+}, 0);
+
+const balance = (bonusEarned ? 1000 : 0) + surveyEarnings;
+
+document.getElementById('dBal').textContent =
+    balance.toLocaleString('en-KE') + ' KSh';
 
   // Pre-fill phone in activation modal
   if(user.phone){
@@ -883,6 +892,7 @@ function loadDash(){
 ═══════════════════════════════════════════════ */
 function buildSurveys(){
   const g = document.getElementById('survGrid');
+  const completed = new Set(completedSurveys());
   g.innerHTML = SV.map(s=>`
     <div class="surv-card${activated?' unlocked':''}" onclick="handleSurveyClick('${s.url}', ${activated})">
       <div class="surv-banner" style="background:${s.bg}">
@@ -896,7 +906,18 @@ function buildSurveys(){
           <span class="srt">⏱ ${s.d}</span>
         </div>
       </div>
-      ${activated
+      ${completed.has(s.url)
+    ? `<div class="surv-action" style="display:flex">
+         <span style="color:#16a34a;font-weight:700">
+           ✓ Completed
+         </span>
+         <button class="start-btn"
+           style="background:#dcfce7;color:#15803d"
+           disabled>
+           Completed
+         </button>
+       </div>`
+    : activated
         ? `<div class="surv-action">
              <span>Questions: Available</span>
              <button class="start-btn" onclick="event.stopPropagation();startSurvey('${s.url}')">Start Survey</button>
@@ -946,6 +967,7 @@ function navigateSurvey(url){
   });
 }
 function startSurvey(url){
+  if (completedSurveys().includes(url)) return;
   if(!activated){openActModal();return;}
   if(user?.email && typeof completedSurveys==='function' && completedSurveys().length>=3 && localStorage.getItem(premiumPreferenceKey())!=='true'){
     pendingPremiumSurvey=url;
