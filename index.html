@@ -939,7 +939,11 @@ function declinePremium(){
   if(url) navigateSurvey(url);
 }
 function navigateSurvey(url){
-  showLoader(1000,'Opening survey...', ()=>{ window.location.href = url; });
+  sessionStorage.setItem('pais_survey_entry', url);
+
+  showLoader(1000,'Opening survey...', ()=>{
+    window.location.href = url;
+  });
 }
 function startSurvey(url){
   if(!activated){openActModal();return;}
