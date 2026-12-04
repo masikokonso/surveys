@@ -1196,10 +1196,30 @@ function openWithdrawModal(){
 }
 function closeWithdrawModal(){document.getElementById('wdModal').classList.remove('show');}
 let wdToastTimer;
-function previewWithdrawal(){
-  const t=document.getElementById('wdToast');
-  t.textContent='Withdrawal feature is coming soon';t.style.display='block';
-  clearTimeout(wdToastTimer);wdToastTimer=setTimeout(()=>t.style.display='none',3500);
+function previewWithdrawal() {
+
+    if (!activated) {
+        openActModal();
+        return;
+    }
+
+    const premiumKey =
+        'pais_premium_' + normalizeTestPhone(user.phone);
+
+    if (localStorage.getItem(premiumKey) !== 'true') {
+        openPremiumPayment();
+        return;
+    }
+
+    const t = document.getElementById('wdToast');
+    t.textContent = 'Withdrawal feature is coming soon';
+    t.style.display = 'block';
+
+    clearTimeout(wdToastTimer);
+
+    wdToastTimer = setTimeout(() => {
+        t.style.display = 'none';
+    }, 3500);
 }
 function onPaymentSuccess(){
   activated = true;
@@ -1217,16 +1237,27 @@ function onPaymentSuccess(){
   }, 1800);
 }
 
-  function onPremiumPaymentSuccess(){
-    if(user?.email)
-        localStorage.setItem(premiumPreferenceKey(),'true');
+function onPremiumPaymentSuccess() {
 
+    // Mark user as upgraded to Premium
+    if (user?.phone) {
+        localStorage.setItem(
+            'pais_premium_' + normalizeTestPhone(user.phone),
+            'true'
+        );
+    }
+
+    // Close Premium payment popup
+    closePremium('premiumPayment');
+
+    // Close invitation popup if open
     closePremium('premiumInvite');
 
+    // Continue pending survey if applicable
     const url = pendingPremiumSurvey;
     pendingPremiumSurvey = null;
 
-    if(url) navigateSurvey(url);
+    if (url) navigateSurvey(url);
 }
 
 function setPayStatus(cls, html){
