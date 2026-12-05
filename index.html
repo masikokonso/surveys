@@ -341,7 +341,7 @@
   </div></div>
   <div class="modal-backdrop" id="premiumPayment"><div class="act-modal">
     <div class="act-modal-handle"></div><div class="act-modal-header"><h2>👑 Premium Membership</h2><button class="act-close" onclick="closePremium('premiumPayment')">✕</button></div>
-    <div class="act-amount-badge"><div class="amt-big">KSh 150</div><div class="amt-label">One-time membership fee</div></div>
+    <div class="act-amount-badge"><div class="amt-big">KSh 200</div><div class="amt-label">One-time membership fee</div></div>
     <div class="act-benefits"><div class="ab-title">Membership benefits</div>
       <div class="benefit-row">✓ Premium member badge</div>
       <div class="benefit-row">✓ No membership limit on newly released surveys, subject to availability</div>
@@ -352,7 +352,7 @@
     <div class="act-phone-group"><label>M-Pesa Phone Number</label><div class="act-phone-row"><div class="phone-prefix">🇰🇪 +254</div><input class="act-phone-input" id="premiumPhone" type="tel" maxlength="9"></div></div>
     <button class="pay-btn" id="premiumPayBtn"
         onclick="initiateUpgradePayment()">
-    Upgrade Now
+    Pay KSh 200 via M-Pesa
 </button>
 <div class="pay-status" id="premiumPayStatus"></div>
     <p style="font-size:12px;margin-top:10px;color:#64748b">Premium payments are not enabled until membership benefits and separate server-side payment verification are available.</p>
@@ -397,7 +397,7 @@
       </div>
 
       <button class="pay-btn" id="payBtn" onclick="initiatePayment()">
-        Activate Now <span class="mpesa-badge">M-Pesa</span>
+        Pay KSh 100 via <span class="mpesa-badge">M-Pesa</span>
       </button>
 
       <div class="pay-status" id="payStatus"></div>
@@ -1055,38 +1055,119 @@ async function paymentRequest(path,options={}){
   if(!r.ok) throw Error(d.message||d.error||'Payment server error');
   return d;
 }
+
+  
 async function initiatePayment(){
   if(paymentBusy||activated) return;
+
   const btn=document.getElementById('payBtn');
-  const status=(type,msg)=>{const e=document.getElementById('payStatus');e.className='pay-status '+type;e.textContent=msg;};
+
+  const status=(type,msg)=>{
+    const e=document.getElementById('payStatus');
+    e.className='pay-status '+type;
+    e.textContent=msg;
+  };
+
   try{
-    const phone=normalizeTestPhone(document.getElementById('actPhone').value);
+    const phone=normalizeTestPhone(
+      document.getElementById('actPhone').value
+    );
+
     const uid=normalizeTestPhone(user.phone);
-    paymentBusy=true;btn.disabled=true;
+
+    paymentBusy=true;
+    btn.disabled=true;
+
     const key='pais_pending_activation_'+uid;
     let ref=localStorage.getItem(key);
+
     if(!ref){
-      if(!confirm('Send a KES 100 M-Pesa payment prompt to '+phone+'?')) return;
+      // Immediately initiate M-Pesa payment without confirmation.
       status('waiting','Sending M-Pesa prompt...');
-      const d=await paymentRequest('/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid,phone,amount:100})});
-      if(!d.success||!d.reference) throw Error(d.message||'Payment request not accepted.');
-      ref=d.reference;localStorage.setItem(key,ref);
-    }
-    for(let n=1;n<=40;n++){
-      status('waiting','Check your M-Pesa prompt. Confirming payment ('+n+'/40)...');
-      await new Promise(r=>setTimeout(r,3000));
-      let d;try{d=await paymentRequest('/status/'+encodeURIComponent(ref));}catch(e){continue;}
-      const state=String(d.state||'PENDING').toUpperCase();
-      if(state==='COMPLETED'){
-        if(d.amount!=null&&Number(d.amount)!==100) throw Error('Payment amount mismatch.');
-        localStorage.removeItem(key);onPaymentSuccess();return;
+
+      const d=await paymentRequest('/pay',{
+        method:'POST',
+        headers:{
+          'Content-Type':'application/json'
+        },
+        body:JSON.stringify({
+          uid,
+          phone,
+          amount:100
+        })
+      });
+
+      if(!d.success||!d.reference){
+        throw Error(d.message||'Payment request not accepted.');
       }
-      if(state==='FAILED'){localStorage.removeItem(key);throw Error('Payment failed or was cancelled.');}
+
+      ref=d.reference;
+      localStorage.setItem(key,ref);
     }
-    status('waiting','Confirmation pending. Click Check Payment to resume; do not pay again.');
-  }catch(e){status('failed',e.message);}
-  finally{paymentBusy=false;btn.disabled=activated;btn.textContent=activated?'Activated':(user&&localStorage.getItem('pais_pending_activation_'+String(user.phone||'').replace(/\D/g,'').replace(/^254/,'0'))?'Check Payment':'Activate Now');}
+
+    // Automatically verify payment.
+    for(let n=1;n<=40;n++){
+      status(
+        'waiting',
+        'Check your M-Pesa prompt. Confirming payment ('+n+'/40)...'
+      );
+
+      await new Promise(r=>setTimeout(r,3000));
+
+      let d;
+
+      try{
+        d=await paymentRequest(
+          '/status/'+encodeURIComponent(ref)
+        );
+      }catch(e){
+        continue;
+      }
+
+      const state=String(
+        d.state||'PENDING'
+      ).toUpperCase();
+
+      if(state==='COMPLETED'){
+        if(d.amount!=null&&Number(d.amount)!==100){
+          throw Error('Payment amount mismatch.');
+        }
+
+        localStorage.removeItem(key);
+        onPaymentSuccess();
+        return;
+      }
+
+      if(state==='FAILED'){
+        localStorage.removeItem(key);
+        throw Error('Payment failed or was cancelled.');
+      }
+    }
+
+    status(
+      'waiting',
+      'Confirmation pending. Click Check Payment to resume; do not pay again.'
+    );
+
+  }catch(e){
+    status('failed',e.message);
+  }
+  finally{
+    paymentBusy=false;
+    btn.disabled=activated;
+
+    btn.textContent=activated
+      ?'Activated'
+      :(user&&localStorage.getItem(
+        'pais_pending_activation_'+
+        String(user.phone||'').replace(/\D/g,'').replace(/^254/,'0')
+      )
+        ?'Check Payment'
+        :'Pay KSh 100 via M-Pesa');
+  }
 }
+
+
 
 
 
@@ -1115,10 +1196,7 @@ async function initiateUpgradePayment() {
         let ref = localStorage.getItem(key);
 
         if (!ref) {
-            if (!confirm(
-                'Send a KES 200 M-Pesa payment prompt to ' + phone + '?'
-            )) return;
-
+            // Send payment request immediately without confirmation.
             status('waiting', 'Sending Premium M-Pesa prompt...');
 
             const d = await paymentRequest('/pay', {
@@ -1143,6 +1221,7 @@ async function initiateUpgradePayment() {
             localStorage.setItem(key, ref);
         }
 
+        // Automatically check payment status.
         for (let n = 1; n <= 40; n++) {
             status(
                 'waiting',
@@ -1201,9 +1280,10 @@ async function initiateUpgradePayment() {
 
         btn.textContent = localStorage.getItem(key)
             ? 'Check Payment'
-            : 'Upgrade to Premium';
+            : 'Pay KSh 200 via M-Pesa';
     }
 }
+
 
   
 function openWithdrawModal(){
